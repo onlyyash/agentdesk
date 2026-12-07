@@ -14,9 +14,9 @@ class Settings(BaseSettings):
 
     database_url: str = "sqlite+aiosqlite:///./agentdesk.db"
     redis_url: str = "redis://localhost:6379/0"
-    agent_model: str = "google:gemini-3.6-flash"
+    agent_model: str = "google:gemini-3.5-flash-lite"
     # Tried in order when the main model fails (e.g. 503 overloaded on the free tier).
-    fallback_models: list[str] = ["google:gemini-3.5-flash-lite", "google:gemini-3.8-flash"]
+    fallback_models: list[str] = ["google:gemini-3.6-flash", "google:gemini-3.8-flash"]
     kb_dir: Path = ROOT / "data" / "kb"
 
     agent_timeout_seconds: float = 45
