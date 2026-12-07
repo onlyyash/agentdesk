@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     # Tried in order when the main model fails (e.g. 503 overloaded on the free tier).
     fallback_models: list[str] = ["google:gemini-3.6-flash", "google:gemini-3.8-flash"]
     kb_dir: Path = ROOT / "data" / "kb"
+    web_dir: Path = ROOT / "web" / "dist"  # React build; served at / when present
 
     agent_timeout_seconds: float = 45
     max_message_chars: int = 2000

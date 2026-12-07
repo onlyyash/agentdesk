@@ -49,6 +49,7 @@ def settings(tmp_path: Path) -> Settings:
         database_url=f"sqlite+aiosqlite:///{tmp_path / 'test.db'}",
         rate_limit_per_minute=5,
         history_max_turns=3,
+        web_dir=tmp_path / "web",  # no React build unless a test creates one
     )
 
 

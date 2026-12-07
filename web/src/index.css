@@ -1,0 +1,95 @@
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --text: #1c2430;
+  --muted: #6b7684;
+  --border: #e3e7ec;
+  --accent: #2f6fed;
+  --accent-text: #ffffff;
+  --user: #2f6fed;
+  --error-bg: #fdecec;
+  --error-text: #a12626;
+  --chip: #eef2f7;
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11151b;
+    --panel: #1a2029;
+    --text: #e6eaf0;
+    --muted: #96a1ae;
+    --border: #2a323d;
+    --chip: #252d38;
+    --error-bg: #3a1f22;
+    --error-text: #f3a5a5;
+  }
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+h1 { margin: 0; font-size: 1.4rem; }
+h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+code { font-size: 0.85em; }
+.muted { color: var(--muted); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  grid-template-rows: auto 1fr;
+  gap: 16px;
+  max-width: 1200px;
+  height: 100vh;
+  margin: 0 auto;
+  padding: 16px;
+}
+.topbar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.topbar p { margin: 2px 0 0; }
+.links { display: flex; gap: 16px; }
+.links a { color: var(--accent); text-decoration: none; }
+
+.chat, .side { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; min-height: 0; }
+.chat { display: flex; flex-direction: column; }
+.messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.side { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; }
+
+.bubble { max-width: 80%; padding: 10px 14px; border-radius: 12px; white-space: pre-wrap; }
+.bubble.user { align-self: flex-end; background: var(--user); color: var(--accent-text); }
+.bubble.assistant { align-self: flex-start; background: var(--chip); }
+.bubble.error { align-self: flex-start; background: var(--error-bg); color: var(--error-text); }
+.bubble.typing { color: var(--muted); font-style: italic; }
+.answer { margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sources { margin-top: 6px; font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.chip { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--border); }
+.chip.ticket { border-color: #2e9d5b; color: #2e9d5b; }
+.chip.human { border-color: #c98a12; color: #c98a12; }
+
+.empty { margin: auto 0; }
+.suggestions { display: flex; flex-direction: column; gap: 8px; }
+.suggestions button { text-align: left; }
+
+.composer { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--border); }
+.composer input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; }
+
+button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
+button[type='submit'] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button.link { border: none; background: none; color: var(--accent); padding: 0; }
+
+.section-head { display: flex; justify-content: space-between; align-items: baseline; }
+.customers, .tickets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tickets li { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.tickets p { margin: 4px 0; font-size: 0.9rem; }
+.ticket-head { display: flex; gap: 8px; align-items: center; }
+.status { margin-left: auto; font-size: 0.75rem; text-transform: uppercase; color: var(--muted); }
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+  .chat { height: 75vh; }
+  .bubble { max-width: 92%; }
+  .composer { flex-wrap: wrap; }
+}

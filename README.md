@@ -2,9 +2,11 @@
 
 An AI customer-support agent behind an async FastAPI service. The agent answers policy questions from a help centre, looks up orders, and opens support tickets by **calling tools**. It always returns a **validated, structured reply**.
 
-Built with **Pydantic AI**, **FastAPI**, **PostgreSQL**, **Redis** and **Docker**. It has strict type checking (mypy), linting (ruff), a pytest suite that needs no API key, and an evaluation script that scores the agent's tool choices against a real model.
+Built with **Pydantic AI**, **FastAPI**, **PostgreSQL**, **Redis**, **Docker** and a **React + TypeScript** frontend. It has strict type checking (mypy), linting (ruff), a pytest suite that needs no API key, and an evaluation script that scores the agent's tool choices against a real model.
 
 ![CI](https://github.com/onlyyash/agentdesk/actions/workflows/ci.yml/badge.svg)
+
+**Live demo:** https://agentdesk-ajwu.onrender.com (chat UI) · [API docs](https://agentdesk-ajwu.onrender.com/docs). It runs on a free plan, so the first request after a quiet period takes about 30 seconds.
 
 ## What it does
 
@@ -86,6 +88,20 @@ Demo data: customers `anna@example.com` (orders `ORD-1001`, `ORD-1002`) and `eri
 | `GET` | `/tickets?email=` | List tickets |
 | `GET` | `/tickets/{id}` | Get one ticket |
 | `GET` | `/health` | Checks the database and Redis |
+
+## Frontend
+
+`web/` is a React + TypeScript app built with Vite. It has a chat view that shows each reply with the tools the agent called, its sources and any ticket it opened, plus a side panel with demo customers and live tickets. A typed client in `web/src/api.ts` turns API errors into readable messages.
+
+The Docker build compiles the frontend in a Node stage and FastAPI serves it at `/`. The API routes are registered first, so they always win over static files.
+
+```bash
+cd web
+npm install
+npm run dev      # http://localhost:5173, proxies API calls to :8000
+npm test         # Vitest + React Testing Library
+npx tsc -b       # type check
+```
 
 ## Quality checks
 

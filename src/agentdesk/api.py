@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic_ai import AgentRunError, ModelAPIError, RunTimedOut, ToolCallPart, UserError
 from pydantic_ai.models import Model
@@ -165,6 +166,10 @@ def create_app(
         if ticket is None:
             raise HTTPException(404, "Ticket not found.")
         return TicketOut.model_validate(ticket)
+
+    # Mounted last so the API routes above take precedence over the static files.
+    if (settings.web_dir / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
 
     return app
 

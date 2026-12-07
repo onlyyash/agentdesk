@@ -7,3 +7,5 @@
 .pytest_cache
 tests
 evals
+web/node_modules
+web/dist
