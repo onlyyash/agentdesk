@@ -1,5 +1,6 @@
 """FastAPI app: chat endpoint plus ticket endpoints."""
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated, Any
@@ -19,6 +20,8 @@ from agentdesk.guardrails import GuardrailViolation, check_user_message
 from agentdesk.knowledge import KnowledgeBase
 from agentdesk.memory import ConversationStore
 from agentdesk.ratelimit import RateLimiter
+
+logger = logging.getLogger("agentdesk")
 
 
 class ChatRequest(BaseModel):
@@ -114,7 +117,10 @@ def create_app(
             raise HTTPException(504, "The assistant took too long to answer. Try again.") from exc
         except (ModelAPIError, AgentRunError) as exc:
             await session.rollback()
-            raise HTTPException(502, "The assistant is unavailable right now.") from exc
+            status = getattr(exc, "status_code", None)
+            logger.exception("Model call failed (status=%s)", status)
+            reason = type(exc).__name__ + (f" {status}" if status else "")
+            raise HTTPException(502, f"The assistant is unavailable right now ({reason}).") from exc
         except UserError as exc:  # e.g. missing API key or unknown model name
             await session.rollback()
             raise HTTPException(503, "The assistant is not configured.") from exc
