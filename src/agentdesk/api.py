@@ -9,6 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic_ai import AgentRunError, ModelAPIError, RunTimedOut, ToolCallPart, UserError
 from pydantic_ai.models import Model
+from pydantic_ai.models.fallback import FallbackModel
 from redis.asyncio import Redis
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -22,6 +23,16 @@ from agentdesk.memory import ConversationStore
 from agentdesk.ratelimit import RateLimiter
 
 logger = logging.getLogger("agentdesk")
+
+
+def build_model(settings: Settings) -> Model | str:
+    """Main model plus fallbacks. Without an API key, keep the plain name so /chat returns 503."""
+    if not settings.fallback_models:
+        return settings.agent_model
+    try:
+        return FallbackModel(settings.agent_model, *settings.fallback_models)
+    except UserError:
+        return settings.agent_model
 
 
 class ChatRequest(BaseModel):
@@ -70,7 +81,10 @@ def create_app(
             r, settings.history_max_turns, settings.history_ttl_seconds
         )
         app.state.limiter = RateLimiter(r, settings.rate_limit_per_minute)
-        app.state.model = model or settings.agent_model
+        if model is not None:
+            app.state.model = model
+        else:
+            app.state.model = build_model(settings)
         yield
         if redis is None:
             await r.aclose()
