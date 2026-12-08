@@ -13,6 +13,18 @@ services:
       - key: REDIS_URL
         fromService: { type: keyvalue, name: agentdesk-redis, property: connectionString }
 
+  # Second project, deployed from its own repo through this Blueprint.
+  - type: web
+    name: gdpr-copilot
+    runtime: docker
+    repo: https://github.com/onlyyash/gdpr-copilot
+    branch: main
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GOOGLE_API_KEY
+        fromService: { type: web, name: agentdesk, envVarKey: GOOGLE_API_KEY }
+
   - type: keyvalue
     name: agentdesk-redis
     plan: free
