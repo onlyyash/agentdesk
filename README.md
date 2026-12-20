@@ -106,7 +106,7 @@ npx tsc -b       # type check
 ## Quality checks
 
 ```bash
-uv run pytest            # 27 tests, no API key needed
+uv run pytest            # 31 tests, no API key needed
 uv run mypy src tests    # strict mode
 uv run ruff check .      # lint
 uv run ruff format .     # format
