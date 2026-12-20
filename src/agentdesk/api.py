@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from agentdesk.agent import Deps, SupportReply, support_agent
 from agentdesk.config import Settings, get_settings
-from agentdesk.db import Ticket, init_db, make_engine, make_sessionmaker, seed_demo_data
+from agentdesk.db import Ticket, connect, make_sessionmaker, seed_demo_data
 from agentdesk.guardrails import GuardrailViolation, check_user_message
 from agentdesk.knowledge import KnowledgeBase
 from agentdesk.memory import ConversationStore
@@ -69,8 +69,11 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        engine = make_engine(settings.database_url)
-        await init_db(engine)
+        engine = await connect(
+            settings.database_url,
+            settings.fallback_database_url,
+            settings.database_connect_timeout_seconds,
+        )
         sessions = make_sessionmaker(engine)
         if settings.seed_demo_data:
             await seed_demo_data(sessions)
@@ -104,7 +107,7 @@ def create_app(
     async def health(request: Request, session: SessionDep) -> dict[str, str]:
         await session.execute(text("SELECT 1"))
         await request.app.state.redis.ping()
-        return {"status": "ok"}
+        return {"status": "ok", "database": session.get_bind().dialect.name}
 
     @app.post("/chat")
     async def chat(body: ChatRequest, request: Request, session: SessionDep) -> ChatResponse:

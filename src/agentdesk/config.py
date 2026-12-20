@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str = "sqlite+aiosqlite:///./agentdesk.db"
+    # Used when database_url is unreachable at startup. Unset = fail fast instead.
+    fallback_database_url: str | None = None
+    database_connect_timeout_seconds: float = 15
     redis_url: str = "redis://localhost:6379/0"
     agent_model: str = "google:gemini-3.5-flash-lite"
     # Tried in order when the main model fails (e.g. 503 overloaded on the free tier).

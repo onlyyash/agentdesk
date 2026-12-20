@@ -87,7 +87,7 @@ Demo data: customers `anna@example.com` (orders `ORD-1001`, `ORD-1002`) and `eri
 | `DELETE` | `/chat/{session_id}` | Clear a conversation |
 | `GET` | `/tickets?email=` | List tickets |
 | `GET` | `/tickets/{id}` | Get one ticket |
-| `GET` | `/health` | Checks the database and Redis |
+| `GET` | `/health` | Checks the database and Redis, and reports which database is in use |
 
 ## Frontend
 
@@ -128,6 +128,8 @@ GOOGLE_API_KEY=... uv run python evals/run_evals.py
 ## Deploy
 
 `render.yaml` is a Render Blueprint that sets up the web service, PostgreSQL and Redis. In Render, go to **New → Blueprint**, pick this repo, and set `GOOGLE_API_KEY`.
+
+Render's free PostgreSQL expires. If the database is unreachable at startup, the app logs an error and uses `FALLBACK_DATABASE_URL` (a temporary SQLite file on Render) so the demo stays up. Tickets stored there are lost on restart. Leave the variable unset to fail fast instead.
 
 ## Project layout
 

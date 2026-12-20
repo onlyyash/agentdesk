@@ -13,7 +13,7 @@ def chat(session_id: str, message: str) -> dict[str, str]:
 async def test_health(make_client: MakeClient) -> None:
     async with make_client(ScriptedModel([])) as client:
         response = await client.get("/health")
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "database": "sqlite"}
 
 
 async def test_policy_question_is_answered_from_the_help_center(make_client: MakeClient) -> None:

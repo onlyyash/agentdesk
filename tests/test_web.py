@@ -23,4 +23,4 @@ async def test_frontend_is_served_and_api_routes_still_win(
         health = await client.get("/health")
     assert page.status_code == 200
     assert "AgentDesk" in page.text
-    assert health.json() == {"status": "ok"}
+    assert health.json() == {"status": "ok", "database": "sqlite"}

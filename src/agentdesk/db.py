@@ -1,10 +1,13 @@
 """Database models and async session setup (SQLAlchemy 2.x, asyncpg or aiosqlite)."""
 
+import asyncio
+import logging
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from enum import StrEnum
 
 from sqlalchemy import DateTime, ForeignKey, String, Text, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -12,6 +15,8 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+logger = logging.getLogger("agentdesk")
 
 
 def _now() -> datetime:
@@ -82,6 +87,27 @@ def make_sessionmaker(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
 async def init_db(engine: AsyncEngine) -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+
+
+async def connect(url: str, fallback_url: str | None, timeout_seconds: float) -> AsyncEngine:
+    """Return an engine with its tables created, using `fallback_url` if `url` is unreachable.
+
+    The demo runs on a free Postgres plan that expires. Without a fallback, the app
+    exits on startup and the whole demo goes down with the database.
+    """
+    engine = make_engine(url)
+    try:
+        async with asyncio.timeout(timeout_seconds):
+            await init_db(engine)
+        return engine
+    except (OSError, TimeoutError, SQLAlchemyError) as exc:
+        await engine.dispose()
+        if fallback_url is None:
+            raise
+        logger.error("Database unavailable (%s); using the fallback database", type(exc).__name__)
+    engine = make_engine(fallback_url)
+    await init_db(engine)
+    return engine
 
 
 async def seed_demo_data(sessions: async_sessionmaker[AsyncSession]) -> None:
