@@ -9,7 +9,7 @@ services:
       - key: GOOGLE_API_KEY
         sync: false
       - key: DATABASE_URL
-        fromDatabase: { name: agentdesk-db, property: connectionString }
+        fromDatabase: { name: agentdesk-pg, property: connectionString }
       # The free Postgres plan expires; keep the demo up on a temporary SQLite file if it is gone.
       - key: FALLBACK_DATABASE_URL
         value: sqlite+aiosqlite:////tmp/agentdesk.db
@@ -34,5 +34,5 @@ services:
     ipAllowList: []
 
 databases:
-  - name: agentdesk-db
+  - name: agentdesk-pg
     plan: free
